@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>কার ওয়াশ ম্যানেজমেন্ট</title>
+<style>
+:root{--bg:#f2f5f9;--cd:#fff;--tx:#1b2430;--mu:#6b7684;--pr:#0a7cff;--bd:#dde3ea;--ok:#12a150;--er:#d93025;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151c;--cd:#1a222d;--tx:#e8edf3;--mu:#92a0b0;--bd:#2b3644;--pr:#4da3ff}}
+*{box-sizing:border-box}html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;padding-bottom:70px}
+header{background:var(--pr);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header b{font-size:17px}.w{padding:12px;max-width:760px;margin:auto}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.g .c{margin:0}
+.k{color:var(--mu);font-size:13px}.v{font-size:22px;font-weight:700}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:3px 0 8px}
+label{font-size:13px;color:var(--mu)}
+button{background:var(--pr);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button.s{background:var(--bd);color:var(--tx)}button.d{background:var(--er)}button.o{background:var(--ok)}button.sm{padding:5px 10px;font-size:13px}
+.r{display:flex;gap:8px;align-items:center}.r>*{flex:1}.r>button{flex:0 0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--cd);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a{flex:1;text-align:center;padding:9px 2px;font-size:12px;color:var(--mu);cursor:pointer}nav a.on{color:var(--pr);font-weight:700}
+nav a i{display:block;font-style:normal;font-size:19px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--bd);object-fit:cover;flex:0 0 46px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.b{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bd)}.b.p{background:#d6f5e1;color:#0b6b36}.b.t{background:#ffe8c7;color:#8a5200}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{border:1px solid var(--bd);padding:5px 7px;text-align:right}th{background:var(--bg)}td:first-child,th:first-child{text-align:left}
+.lg{max-width:360px;margin:12vh auto 0;text-align:center}.tg{display:flex;gap:8px;margin-bottom:10px}.tg button{flex:1}
+#tt{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:99px;display:none;z-index:9}
+@media print{header,nav,.np{display:none!important}body{background:#fff;color:#000}.c{border:0}}
+</style></head><body>
+<div id="app"></div><div id="tt"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
+<script>
+const FC={apiKey:"AIzaSyCqEfpup_Fhh24ujm2JbyeMN45dMYJM2vc",authDomain:"carwash-manager-4f2a1.firebaseapp.com",projectId:"carwash-manager-4f2a1",storageBucket:"carwash-manager-4f2a1.firebasestorage.app",messagingSenderId:"168984066078",appId:"1:168984066078:web:47eb77c2a0d577ae60d60f"};
+const AE='carwashadmin@gmail.com',ME='carwashmanager@gmail.com';
+const K='cw1';let D;try{D=JSON.parse(localStorage.getItem(K))}catch(x){}
+D=D||{set:{co:'আমার কার ওয়াশ',cur:'SAR',pr:[30,20,10],cm:[5,3,2]},br:['প্রধান শাখা'],st:[],wa:[],py:[],rp:[]};
+delete D.set.ap;delete D.set.mp;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(x){toast('এই ব্রাউজারে সেভ হয়নি')}push()};
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const td=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let R=null,V='dash',ED=null,OUT='',OT='',LR='admin';
+const S=()=>D.set,P=()=>S().pr,C=()=>S().cm,cur=()=>S().cur,num=x=>Math.round(x*100)/100;
+const inc=w=>w.b*P()[0]+w.m*P()[1]+w.s*P()[2],com=w=>w.b*C()[0]+w.m*C()[1]+w.s*C()[2];
+const nm=id=>(D.st.find(s=>s.id==id)||{name:'(মুছে ফেলা)'}).name;
+const toast=t=>{const x=$('tt');x.textContent=tr(t);x.style.display='block';setTimeout(()=>x.style.display='none',2200)};
+const sm=(a,k)=>a.reduce((x,w)=>x+w[k],0);
+const opt=(a,f)=>a.map(f).join('');
+let LG='bn';try{LG=localStorage.getItem('cwl')||'bn'}catch(x){}
+const L=`এডমিন|Admin|المدير
+ম্যানেজার|Manager|المشرف
+পাসওয়ার্ড|Password|كلمة المرور
+লগইন|Login|دخول
+বের হন|Logout|خروج
+ভুল পাসওয়ার্ড|Wrong password|كلمة المرور خاطئة
+ড্যাশবোর্ড|Dashboard|لوحة التحكم
+কর্মী|Staff|الموظفون
+গাড়ি|Cars|السيارات
+বেতন|Salary|الراتب
+অগ্রীম|Advance|سلفة
+রিপোর্ট|Reports|التقارير
+সেটিং|Settings|الإعدادات
+আজকের গাড়ি|Today's cars|سيارات اليوم
+আজকের আয়|Today's income|دخل اليوم
+এ মাসের গাড়ি|This month's cars|سيارات هذا الشهر
+এ মাসের আয়|This month's income|دخل هذا الشهر
+মোট কর্মী|Total staff|إجمالي الموظفين
+আজ উপস্থিত|Present today|حاضر اليوم
+আজকের হিসাব|Today's accounts|حساب اليوم
+ধরন|Type|النوع
+সংখ্যা|Count|العدد
+দর|Rate|السعر
+আয়|Income|الدخل
+বড় গাড়ি|Big car|سيارة كبيرة
+মাঝারি গাড়ি|Medium car|سيارة متوسطة
+ছোট গাড়ি|Small car|سيارة صغيرة
+এ মাসের মোট কমিশন:|This month's total commission:|إجمالي عمولة هذا الشهر:
+নতুন কর্মী যোগ করুন|Add new staff|إضافة موظف جديد
+স্থায়ী|Permanent|دائم
+অস্থায়ী|Temporary|مؤقت
+আইডি:|ID:|الهوية:
+জয়েনিং:|Joined:|الانضمام:
+বোনাস:|Bonus:|المكافأة:
+বোনাস|Bonus|مكافأة
+কোনো কর্মী নেই|No staff yet|لا يوجد موظفون
+উপস্থিত|Present|حاضر
+অনুপস্থিত|Absent|غائب
+চিঠি|Letter|خطاب
+কর্মীর তথ্য সম্পাদনা|Edit staff info|تعديل بيانات الموظف
+নতুন কর্মী|New staff|موظف جديد
+ছবি|Photo|الصورة
+নাম|Name|الاسم
+পদবী|Designation|المسمى الوظيفي
+মোবাইল নং|Mobile no.|رقم الجوال
+আইডি নং|ID no.|رقم الهوية
+জয়েনিং ডেট|Joining date|تاريخ الالتحاق
+কর্মী অবস্থা|Staff status|حالة الموظف
+সেভ|Save|حفظ
+বাতিল|Cancel|إلغاء
+মুছুন|Delete|حذف
+নাম দিন|Enter name|أدخل الاسم
+সেভ হয়েছে|Saved|تم الحفظ
+কর্মী মুছবেন? (তার আগের হিসাব থেকে যাবে)|Delete this staff member? (old records will remain)|حذف الموظف؟ (ستبقى سجلاته السابقة)
+গাড়ি ধোয়ার এন্ট্রি|Car wash entry|إدخال غسيل السيارات
+তারিখ:|Date:|التاريخ:
+তারিখ|Date|التاريخ
+শাখা|Branch|الفرع
+বড়|Big|كبيرة
+মাঝারি|Medium|متوسطة
+ছোট|Small|صغيرة
+মা.|Med.|متو.
+ছো.|Sml.|صغ.
+যোগ করুন|Add|إضافة
+যোগ হয়েছে|Added|تمت الإضافة
+যোগ|Add|إضافة
+এর তালিকা|entries|سجلات
+মোট আয়:|Total income:|إجمالي الدخل:
+মোট আয়|Total income|إجمالي الدخل
+মোট গাড়ি:|Total cars:|إجمالي السيارات:
+মোট:|Total:|الإجمالي:
+মোট|Total|الإجمالي
+আগে কর্মী যোগ করুন|Add staff first|أضف موظفاً أولاً
+সংখ্যা দিন|Enter count|أدخل العدد
+মুছবেন?|Delete?|حذف؟
+অগ্রীম (কাটা যাবে)|Advance (to be deducted)|سلفة (تُخصم)
+বকেয়া (পাওনা, যোগ হবে)|Due (owed, added)|مستحقات (تُضاف)
+কর্তন|Deduction|خصم
+বকেয়া|Due|مستحق
+পরিমাণ দিন|Enter amount|أدخل المبلغ
+পরিমাণ|Amount|المبلغ
+নোট|Note|ملاحظة
+মাস|Month|الشهر
+এক ক্লিকে রিপোর্ট|One-click report|تقرير بنقرة واحدة
+দিন (দৈনিক রিপোর্টের জন্য)|Day (for daily report)|اليوم (للتقرير اليومي)
+কর্মী (কর্মী রিপোর্টের জন্য)|Staff (for staff report)|الموظف (لتقرير الموظف)
+মাসিক রিপোর্ট|Monthly report|تقرير شهري
+দৈনিক রিপোর্ট|Daily report|تقرير يومي
+শাখা রিপোর্ট|Branch report|تقرير الفروع
+মাসিক বেতন:|Monthly salary:|الراتب الشهري:
+মাসিক|Monthly|شهري
+দৈনিক|Daily|يومي
+প্রিন্ট|Print|طباعة
+শেয়ার|Share|مشاركة
+সেভ করা রিপোর্ট|Saved reports|التقارير المحفوظة
+খুলুন|Open|فتح
+কিছু নেই|None|لا شيء
+উপ.|Att.|الحضور
+কমিশন|Commission|العمولة
+নীট পাওনা:|Net payable:|صافي المستحق:
+নীট|Net|الصافي
+কর্মী নেই|No such staff|لا يوجد موظف
+রিপোর্ট সেভ হয়েছে|Report saved|تم حفظ التقرير
+উপস্থিতি|Attendance|الحضور
+দিন|days|يوم
+কোম্পানি ও মুদ্রা|Company & currency|الشركة والعملة
+কোম্পানির নাম|Company name|اسم الشركة
+মুদ্রা|Currency|العملة
+গাড়ি ধোয়ার দর|Car wash rates|أسعار غسيل السيارات
+কমিশন (প্রতি গাড়ি)|Commission (per car)|العمولة (لكل سيارة)
+এডমিন পাসওয়ার্ড|Admin password|كلمة مرور المدير
+ম্যানেজার পাসওয়ার্ড|Manager password|كلمة مرور المشرف
+সেটিং সেভ করুন|Save settings|حفظ الإعدادات
+শাখার তালিকা|Branch list|قائمة الفروع
+নতুন শাখার নাম|New branch name|اسم الفرع الجديد
+শাখা মুছবেন?|Delete branch?|حذف الفرع؟
+ব্যাকআপ কপি|Copy backup|نسخ احتياطي
+ব্যাকআপ পেস্ট করুন|Paste backup|الصق النسخة الاحتياطية
+ব্যাকআপ|Backup|نسخة احتياطية
+তথ্য এই ফোনের ব্রাউজারে থাকে। নিয়মিত ব্যাকআপ কপি করে নিরাপদ জায়গায় (যেমন WhatsApp নিজের নম্বরে) রাখুন।|Data is stored in this phone's browser. Copy a backup regularly and keep it somewhere safe (e.g. WhatsApp to your own number).|البيانات محفوظة في متصفح هذا الهاتف. انسخ نسخة احتياطية بانتظام واحتفظ بها في مكان آمن (مثل واتساب إلى رقمك).
+রিস্টোর হয়েছে|Restored|تمت الاستعادة
+রিস্টোর|Restore|استعادة
+কপি হয়েছে|Copied|تم النسخ
+কপি করুন|Copy|انسخ
+ভুল ব্যাকআপ|Invalid backup|نسخة غير صالحة
+এই ব্রাউজারে সেভ হয়নি|Could not save in this browser|تعذر الحفظ في هذا المتصفح
+কর্মীর চিঠি|Staff letters|خطابات الموظفين
+চিঠির ধরন|Letter type|نوع الخطاب
+বদলি লেটার|Transfer letter|خطاب نقل
+ওয়ার্নিং লেটার|Warning letter|خطاب إنذار
+এওয়ার্ড লেটার|Award letter|خطاب مكافأة
+পানিশমেন্ট লেটার|Punishment letter|خطاب عقوبة
+নিয়োগ পত্র|Appointment letter|خطاب تعيين
+নতুন শাখা|New branch|الفرع الجديد
+কারণ / বিবরণ|Reason / details|السبب / التفاصيل
+পরিমাণ (ঐচ্ছিক — পুরস্কার বা কর্তন)|Amount (optional — reward or deduction)|المبلغ (اختياري — مكافأة أو خصم)
+পানিশমেন্টের পরিমাণ বেতন থেকে কর্তন হিসেবে যোগ করুন|Add punishment amount as a salary deduction|أضف مبلغ العقوبة كخصم من الراتب
+চিঠি তৈরি করুন|Create letter|إنشاء الخطاب
+ফিরুন|Back|رجوع
+কর্মী নির্বাচন করুন|Select a staff member|اختر موظفاً
+বদলি পত্র|Transfer Letter|خطاب نقل
+সতর্কীকরণ পত্র (ওয়ার্নিং লেটার)|Warning Letter|خطاب إنذار
+পুরস্কার পত্র (এওয়ার্ড লেটার)|Award Letter|خطاب مكافأة
+শাস্তিমূলক পত্র (পানিশমেন্ট লেটার)|Disciplinary Letter|خطاب جزاء
+বিষয়:|Subject:|الموضوع:
+প্রতি,|To,|إلى،
+জনাব/প্রিয়|Dear|السيد/ة
+ধন্যবাদান্তে,|Sincerely,|وتفضلوا بقبول فائق الاحترام،
+কর্তৃপক্ষ|Management|الإدارة
+কোম্পানির নিয়ম (প্রতি লাইনে একটি)|Company rules (one per line)|قواعد الشركة (قاعدة في كل سطر)
+সুবিধা (প্রতি লাইনে একটি)|Benefits (one per line)|المزايا (ميزة في كل سطر)
+কোম্পানির নিয়ম|Company rules|قواعد الشركة
+সুবিধা|Benefits|المزايا
+টিপ সই|Thumb impression|بصمة الإصبع
+কার্যকলাপের লগ|Activity log|سجل النشاط
+ম্যানেজার ও এডমিন কী এন্ট্রি করেছেন|What the manager and admin entered|ما أدخله المشرف والمدير
+কোনো লগ নেই|No log entries|لا توجد سجلات
+লগ|Log|السجل
+গাড়ির এন্ট্রি|Car entry|إدخال سيارات
+পরিবর্তন|Changed|تعديل
+মুছে ফেলা|Deleted|حذف
+উপস্থিতি পরিবর্তন:|Attendance changed:|تغيير الحضور:
+রিপোর্ট/চিঠি|Report/letter|تقرير/خطاب
+অনলাইনে সেভ করার অনুমতি নেই|No permission to save online|لا توجد صلاحية للحفظ عبر الإنترنت
+অনলাইন সংযোগে সমস্যা|Online connection problem|مشكلة في الاتصال
+লোড হচ্ছে... একটু অপেক্ষা করুন|Loading... please wait|جارٍ التحميل... يرجى الانتظار
+এডমিন আগে লগইন করে অনলাইন চালু করুন|Admin must log in first to start online mode|يجب أن يسجل المدير الدخول أولاً لتفعيل الوضع الإلكتروني
+কর্মীর স্বাক্ষর|Employee signature|توقيع الموظف
+আপনাকে প্রতিষ্ঠানের প্রয়োজনে|In the interest of the organization, with effect from|بناءً على احتياجات المؤسسة، ابتداءً من
+তারিখ থেকে|– you are transferred to the|تم نقلكم إلى فرع
+শাখায় বদলি করা হলো।|branch.|.
+কারণ:|Reason:|السبب:
+নির্ধারিত তারিখে নতুন শাখায় যোগদান করার নির্দেশ দেওয়া হলো।|You are directed to join the new branch on the specified date.|يرجى الالتحاق بالفرع الجديد في التاريخ المحدد.
+আপনার বিরুদ্ধে নিম্নোক্ত অভিযোগ পাওয়া গেছে:|The following complaint has been received against you:|وردت ضدكم الشكوى التالية:
+এ বিষয়ে আপনাকে সতর্ক করা হচ্ছে। ভবিষ্যতে পুনরাবৃত্তি হলে কঠোর শাস্তিমূলক ব্যবস্থা নেওয়া হবে।|You are hereby warned. Strict disciplinary action will be taken if this is repeated.|نوجه إليكم هذا الإنذار، وفي حال التكرار ستُتخذ إجراءات تأديبية صارمة.
+আপনার নিষ্ঠা ও ভালো কাজ|Your dedication and good work|إخلاصكم وعملكم الجيد
+এর জন্য প্রতিষ্ঠানের পক্ষ থেকে আপনাকে অভিনন্দন ও ধন্যবাদ জানানো হচ্ছে।|– the organization sends you congratulations and thanks.|– تتقدم المؤسسة بالتهنئة والشكر لكم.
+পুরস্কার হিসেবে|As a reward,|كمكافأة،
+প্রদান করা হবে।|will be given.|سيتم منحها لكم.
+ভবিষ্যতেও এমন কাজ চালিয়ে যাওয়ার প্রত্যাশা করি।|We expect you to keep up such work in future.|نتوقع منكم مواصلة العمل بهذا المستوى.
+আপনার বিরুদ্ধে নিম্নোক্ত অনিয়ম প্রমাণিত হয়েছে:|The following irregularity has been proven against you:|ثبتت بحقكم المخالفة التالية:
+এ কারণে শাস্তিমূলক ব্যবস্থা হিসেবে|Therefore, as a disciplinary measure,|وعليه، كإجراء تأديبي،
+আপনার বেতন থেকে কর্তন করা হলো।|has been deducted from your salary.|تم خصمه من راتبكم.
+আপনাকে শাস্তি দেওয়া হলো।|you have been penalized.|تمت معاقبتكم.
+আপনাকে আমাদের প্রতিষ্ঠানে|You are appointed in our organization as|تم تعيينكم في مؤسستنا بوظيفة
+পদে|– on a|وبنظام
+ভিত্তিতে নিয়োগ দেওয়া হলো।|basis.|.
+আপনার যোগদানের তারিখ:|Your joining date:|تاريخ التحاقكم:
+গাড়ি ধোয়ার সংখ্যা অনুযায়ী কমিশন প্রযোজ্য হবে।|Commission applies according to the number of cars washed.|تُطبق عمولة بحسب عدد السيارات المغسولة.
+আপনি প্রতিষ্ঠানের নিয়ম-নীতি মেনে সততা ও নিষ্ঠার সাথে দায়িত্ব পালন করবেন বলে আশা করি।|We expect you to perform your duties with honesty and dedication, following the organization's rules.|نتوقع منكم أداء مهامكم بأمانة وإخلاص والتزام بأنظمة المؤسسة.`.split('\n').map(l=>l.split('|'));
+const RX={};
+function tr(s){if(LG=='bn')return s;const i=LG=='en'?1:2;let m=RX[i];if(!m){m=RX[i]={};L.forEach(x=>m[x[0]]=x[i]);m.__r=new RegExp('(?<![\\p{L}\\p{M}])(?:'+L.map(x=>x[0]).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[^\p{L}\p{M}\d ]/gu,c=>'['+c+']')).join('|')+')(?![\\p{L}\\p{M}])','gu')}return s.replace(m.__r,k=>m[k])}
+function applyLang(r){r=r||$('app');document.documentElement.dir=LG=='ar'?'rtl':'ltr';document.documentElement.lang=LG;if(LG=='bn')return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=tr(n.nodeValue);if(t!=n.nodeValue)n.nodeValue=t}r.querySelectorAll('[placeholder]').forEach(i=>i.placeholder=tr(i.placeholder))}
+function setLg(v){LG=v;try{localStorage.setItem('cwl',v)}catch(x){}render()}
+const lsel=()=>`<select onchange="setLg(this.value)" style="width:auto;padding:3px 6px;margin:0 4px;font-size:13px">${[['bn','বাংলা'],['en','English'],['ar','العربية']].map(x=>`<option value=${x[0]} ${LG==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
+const _cf=window.confirm.bind(window),_pr=window.prompt.bind(window);window.confirm=m=>_cf(tr(m));window.prompt=(m,v)=>_pr(tr(m),v);
+function stat(sid,mo){const s=D.st.find(x=>x.id==sid)||{sal:0,bon:0,att:{}};const ws=D.wa.filter(w=>w.st==sid&&w.d.startsWith(mo));const r={b:sm(ws,'b'),m:sm(ws,'m'),s:sm(ws,'s'),cm:ws.reduce((a,w)=>a+com(w),0),ad:0,du:0,dd:0,inc:ws.reduce((a,w)=>a+inc(w),0)};
+D.py.filter(p=>p.st==sid&&p.d.startsWith(mo)).forEach(p=>r[p.t]+=p.a);
+r.pd=Object.keys(s.att||{}).filter(d=>d.startsWith(mo)&&s.att[d]).length;r.sal=s.sal;r.bon=s.bon;r.net=num(s.sal+s.bon+r.cm+r.du-r.ad-r.dd);return r}
+const TABS={admin:[['dash','📊','ড্যাশবোর্ড'],['staff','👥','কর্মী'],['wash','🚗','গাড়ি'],['pay','💰','বেতন'],['rep','📄','রিপোর্ট'],['log','🕑','লগ'],['set','⚙️','সেটিং']],
+manager:[['dash','📊','ড্যাশবোর্ড'],['staff','👥','কর্মী'],['wash','🚗','গাড়ি'],['pay','💰','অগ্রীম'],['rep','📄','রিপোর্ট']]};
+function render(){render0();applyLang()}
+function render0(){const a=$('app');if(!R){a.innerHTML=`<div class="w lg"><div style="font-size:54px">🚗</div><h2>${e(S().co)}</h2><div style="margin-bottom:10px">${lsel()}</div><div class=tg><button class="${LR=='admin'?'':'s'}" onclick="LR='admin';render()">এডমিন</button><button class="${LR=='manager'?'':'s'}" onclick="LR='manager';render()">ম্যানেজার</button></div><div class=c style="text-align:left"><label>পাসওয়ার্ড</label><input id=pw type=password onkeydown="if(event.key=='Enter')login()"><button style="width:100%" onclick="login()">লগইন</button></div></div>`;return}
+const v={dash:vDash,staff:vStaff,wash:vWash,pay:vPay,rep:vRep,set:vSet,let:vLet,log:vLog}[V]();
+a.innerHTML=`<header><b>${e(S().co)}</b><span>${lsel()}<small>${DB?'🟢':'⚪'}</small> <small>${R=='admin'?'এডমিন':'ম্যানেজার'}</small> <button class="s sm" onclick="logout()">বের হন</button></span></header><div class=w>${v}</div><nav>${TABS[R].map(t=>`<a class="${V==t[0]?'on':''}" onclick="V='${t[0]}';ED=null;render()"><i>${t[1]}</i>${t[2]}</a>`).join('')}</nav>`}
+let DB=null,RDY=0,NOCFG=0,SUB=0,SEED=0,UID='',Q=Promise.resolve(),RT=0,LOG=[],SN={cfg:'',st:{},wa:{},py:{},rp:{}};
+const CN={st:'staff',wa:'wash',py:'pay',rp:'reports'};
+const er=x=>toast(x&&(x.code=='invalid_argument'||x.code=='permission-denied')?'অনলাইনে সেভ করার অনুমতি নেই':'অনলাইন সংযোগে সমস্যা');
+const cl=o=>JSON.parse(JSON.stringify(o));
+const save2=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(x){}};
+function lt(c,k,o,p){const v={a:'যোগ',u:'পরিবর্তন',d:'মুছে ফেলা'}[k];
+if(c=='st'){if(k=='u'&&JSON.stringify({...p,att:0})==JSON.stringify({...o,att:0}))return 'উপস্থিতি পরিবর্তন: '+o.name;return 'কর্মী '+v+': '+o.name}
+if(c=='wa')return 'গাড়ির এন্ট্রি '+v+': '+nm(o.st)+' ('+o.d+') বড় '+o.b+', মাঝারি '+o.m+', ছোট '+o.s;
+if(c=='py')return PT[o.t]+' '+v+': '+nm(o.st)+' '+o.a;
+return 'রিপোর্ট/চিঠি '+v+': '+(o.t||'')}
+function lg(c,k,o,p){if(SEED)return;const d={t:Date.now(),role:R,uid:UID,tx:lt(c,k,o,p)};Q=Q.then(()=>DB.collection('log').add(d)).catch(er)}
+function push(){if(!DB||R===null)return;
+const cj=JSON.stringify({set:D.set,br:D.br});
+if(R=='admin'&&cj!=SN.cfg){SN.cfg=cj;const v={set:D.set,br:D.br};Q=Q.then(()=>DB.doc('cfg/main').set(v)).catch(er)}
+for(const c in CN){const cur={};D[c].forEach(o=>cur[o.id]=JSON.stringify(o));
+for(const id in cur)if(SN[c][id]!==cur[id]){const p=SN[c][id]?JSON.parse(SN[c][id]):null,o=JSON.parse(cur[id]);SN[c][id]=cur[id];Q=Q.then(()=>DB.doc(CN[c]+'/'+id).set(o)).catch(er);lg(c,p?'u':'a',o,p)}
+for(const id in SN[c])if(!(id in cur)){const p=JSON.parse(SN[c][id]);delete SN[c][id];Q=Q.then(()=>DB.doc(CN[c]+'/'+id).delete()).catch(er);lg(c,'d',p)}}}
+function rr(){clearTimeout(RT);RT=setTimeout(()=>{const a=document.activeElement;if(R&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&ED===null&&V!='let')render()},500)}
+function subAll(){if(SUB)return;SUB=1;
+DB.doc('cfg/main').onSnapshot(s=>{if(!s.exists)return;const v=cl(s.data()),j=JSON.stringify(v);if(j==SN.cfg)return;SN.cfg=j;D.set=v.set;D.br=v.br;save2();rr()},er);
+for(const c in CN)DB.collection(CN[c]).onSnapshot(s=>{const a=s.docs.map(x=>cl(x.data()));if(c=='rp')a.sort((x,y)=>y.id-x.id);const m={};a.forEach(o=>m[o.id]=JSON.stringify(o));SN[c]=m;if(JSON.stringify(a)==JSON.stringify(D[c]))return;D[c]=a;save2();rr()},er);
+if(R=='admin')DB.collection('log').orderBy('t','desc').limit(200).onSnapshot(s=>{LOG=s.docs.map(x=>x.data());if(V=='log')rr()},er)}
+let AU;
+function initSync(){RDY=1;try{firebase.initializeApp(FC);AU=firebase.auth();DB=firebase.firestore();
+AU.onAuthStateChanged(async u=>{if(u&&(u.email==AE||u.email==ME)){R=u.email==AE?'admin':'manager';V='dash';await startSync()}else{if(u)AU.signOut();R=null;render()}})}catch(x){render()}}
+async function startSync(){try{UID=AU.currentUser.uid;
+const g=await Promise.race([DB.doc('cfg/main').get(),new Promise(r=>setTimeout(()=>r(null),8000))]);
+if(g&&g.exists){const v=cl(g.data());D.set=v.set;D.br=v.br;SN.cfg=JSON.stringify(v);subAll()}
+else if(g){if(R=='admin'){SEED=1;push();SEED=0;subAll()}else{toast('এডমিন আগে লগইন করে অনলাইন চালু করুন');AU.signOut();return}}
+else subAll()}catch(x){er(x)}render()}
+function logout(){AU.signOut().then(()=>location.reload())}
+function vLog(){return `<div class=c><b>কার্যকলাপের লগ</b><div class=k>ম্যানেজার ও এডমিন কী এন্ট্রি করেছেন</div></div>${LOG.map(l=>`<div class=c><div class=k>${new Date(l.t).toLocaleString()} · ${l.role=='admin'?'এডমিন':'ম্যানেজার'}</div>${e(l.tx)}</div>`).join('')||'<div class=c>কোনো লগ নেই</div>'}`}
+async function login(){const p=$('pw').value;if(!p)return toast('পাসওয়ার্ড দিন');if(!AU)return toast('অনলাইন সংযোগে সমস্যা');
+try{await AU.signInWithEmailAndPassword(LR=='admin'?AE:ME,p)}catch(x){toast(x.code=='auth/network-request-failed'?'অনলাইন সংযোগে সমস্যা':'ভুল পাসওয়ার্ড')}}
+const card=(k,v)=>`<div class=c><div class=k>${k}</div><div class=v>${v}</div></div>`;
+function vDash(){const t=td(),mo=t.slice(0,7),a=D.wa.filter(w=>w.d==t),m=D.wa.filter(w=>w.d.startsWith(mo));
+const n=x=>sm(x,'b')+sm(x,'m')+sm(x,'s'),pr=D.st.filter(s=>(s.att||{})[t]).length;
+return `<div class=g>${card('আজকের গাড়ি',n(a))}${card('আজকের আয়',num(a.reduce((x,w)=>x+inc(w),0))+' '+cur())}${card('এ মাসের গাড়ি',n(m))}${card('এ মাসের আয়',num(m.reduce((x,w)=>x+inc(w),0))+' '+cur())}${card('মোট কর্মী',D.st.length)}${card('আজ উপস্থিত',pr)}</div>
+<div class=c><b>আজকের হিসাব (${t})</b><div class=tw><table><tr><th>ধরন</th><th>সংখ্যা</th><th>দর</th><th>আয়</th></tr>${['বড়','মাঝারি','ছোট'].map((x,i)=>{const q=sm(a,'bms'[i]);return `<tr><td>${x} গাড়ি</td><td>${q}</td><td>${P()[i]}</td><td>${num(q*P()[i])}</td></tr>`}).join('')}</table></div></div>
+${R=='admin'?`<div class=c><b>এ মাসের মোট কমিশন:</b> ${num(m.reduce((x,w)=>x+com(w),0))} ${cur()}</div>`:''}`}
+function vStaff(){if(ED!==null)return fStaff();const t=td();
+return `${R=='admin'?'<button style="width:100%;margin-bottom:10px" onclick="ED=0;render()">+ নতুন কর্মী যোগ করুন</button>':''}
+${D.st.map(s=>`<div class=c><div class=r style="gap:10px"><div style="flex:0 0 46px">${s.ph?`<img class=av src="${s.ph}">`:`<div class=av>${e(s.name[0])}</div>`}</div><div onclick="${R=='admin'?`ED=${s.id};render()`:''}"><b>${e(s.name)}</b> <span class="b ${s.ty=='স্থায়ী'?'p':'t'}">${s.ty}</span><br><span class=k>${e(s.role)} · ${e(s.mob)} · আইডি: ${e(s.idn)}</span><br><span class=k>জয়েনিং: ${e(s.jd)}${R=='admin'?` · বেতন ${s.sal} · বোনাস ${s.bon}`:''}</span></div><button class="sm ${(s.att||{})[t]?'o':'s'}" onclick="att(${s.id})">${(s.att||{})[t]?'✔ উপস্থিত':'অনুপস্থিত'}</button>${R=='admin'?`<button class="sm s" onclick="LS=${s.id};OUT='';V='let';render()">✉ চিঠি</button>`:''}</div></div>`).join('')||'<div class=c>কোনো কর্মী নেই</div>'}`}
+function fStaff(){const s=ED?D.st.find(x=>x.id==ED):{name:'',role:'',mob:'',idn:'',sal:0,bon:0,jd:td(),ty:'স্থায়ী'};
+return `<div class=c><b>${ED?'কর্মীর তথ্য সম্পাদনা':'নতুন কর্মী'}</b><br><label>ছবি</label><input type=file accept="image/*" id=fph><label>নাম</label><input id=fn value="${e(s.name)}"><label>পদবী</label><input id=fr value="${e(s.role)}"><label>মোবাইল নং</label><input id=fm type=tel value="${e(s.mob)}"><label>আইডি নং</label><input id=fi value="${e(s.idn)}"><label>বেতন</label><input id=fs type=number value="${s.sal}"><label>বোনাস</label><input id=fb type=number value="${s.bon}"><label>জয়েনিং ডেট</label><input id=fj type=date value="${s.jd}"><label>কর্মী অবস্থা</label><select id=ft><option value=স্থায়ী ${s.ty=='স্থায়ী'?'selected':''}>স্থায়ী</option><option value=অস্থায়ী ${s.ty=='অস্থায়ী'?'selected':''}>অস্থায়ী</option></select>
+<div class=r><button onclick="saveSt()">সেভ</button><button class=s onclick="ED=null;render()">বাতিল</button>${ED?`<button class=d onclick="delSt(${ED})">মুছুন</button>`:''}</div></div>`}
+function img(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=110;const x=c.getContext('2d'),m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,110,110);cb(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(f)}
+function saveSt(){const f=$('fph').files[0],go=ph=>{const o={name:$('fn').value.trim(),role:$('fr').value,mob:$('fm').value,idn:$('fi').value,sal:+$('fs').value||0,bon:+$('fb').value||0,jd:$('fj').value,ty:$('ft').value};if(!o.name)return toast('নাম দিন');
+if(ED){const s=D.st.find(x=>x.id==ED);Object.assign(s,o);if(ph)s.ph=ph}else D.st.push({id:Date.now(),att:{},ph,...o});save();ED=null;render();toast('সেভ হয়েছে')};f?img(f,go):go()}
+function delSt(id){if(confirm('কর্মী মুছবেন? (তার আগের হিসাব থেকে যাবে)')){D.st=D.st.filter(s=>s.id!=id);save();ED=null;render()}}
+function att(id){const s=D.st.find(x=>x.id==id),t=td();s.att=s.att||{};s.att[t]=s.att[t]?0:1;save();render()}
+function vWash(){const d=window.WD||td(),l=D.wa.filter(w=>w.d==d);
+return `<div class=c><b>গাড়ি ধোয়ার এন্ট্রি</b><label>তারিখ</label><input type=date id=wd value="${d}" onchange="WD=this.value;render()"><label>কর্মী</label><select id=ws>${opt(D.st,s=>`<option value=${s.id}>${e(s.name)}</option>`)}</select><label>শাখা</label><select id=wb>${opt(D.br,b=>`<option>${e(b)}</option>`)}</select>
+<div class=r><div><label>বড় (${P()[0]})</label><input id=w1 type=number min=0 value=0></div><div><label>মাঝারি (${P()[1]})</label><input id=w2 type=number min=0 value=0></div><div><label>ছোট (${P()[2]})</label><input id=w3 type=number min=0 value=0></div></div><button style="width:100%" onclick="addW()">যোগ করুন</button></div>
+<div class=c><b>${d} এর তালিকা</b> — মোট আয় ${num(l.reduce((a,w)=>a+inc(w),0))} ${cur()}<div class=tw><table><tr><th>কর্মী</th><th>শাখা</th><th>বড়</th><th>মা.</th><th>ছো.</th><th>আয়</th><th></th></tr>${l.map(w=>`<tr><td>${e(nm(w.st))}</td><td>${e(w.br)}</td><td>${w.b}</td><td>${w.m}</td><td>${w.s}</td><td>${num(inc(w))}</td><td><button class="d sm" onclick="delW(${w.id})">✕</button></td></tr>`).join('')}</table></div></div>`}
+function addW(){if(!D.st.length)return toast('আগে কর্মী যোগ করুন');const w={id:Date.now(),d:$('wd').value,st:$('ws').value,br:$('wb').value,b:+$('w1').value||0,m:+$('w2').value||0,s:+$('w3').value||0};if(!(w.b+w.m+w.s))return toast('সংখ্যা দিন');D.wa.push(w);save();render();toast('যোগ হয়েছে')}
+function delW(id){if(confirm('মুছবেন?')){D.wa=D.wa.filter(w=>w.id!=id);save();render()}}
+const PT={ad:'অগ্রীম',du:'বকেয়া',dd:'কর্তন'};
+function vPay(){const mo=(window.PM||td().slice(0,7)),l=D.py.filter(p=>p.d.startsWith(mo));
+return `<div class=c><b>অগ্রীম / বকেয়া / কর্তন</b><label>কর্মী</label><select id=ps>${opt(D.st,s=>`<option value=${s.id}>${e(s.name)}</option>`)}</select><label>ধরন</label><select id=pt><option value=ad>অগ্রীম (কাটা যাবে)</option><option value=du>বকেয়া (পাওনা, যোগ হবে)</option><option value=dd>কর্তন</option></select><label>পরিমাণ</label><input id=pa type=number><label>তারিখ</label><input id=pd type=date value="${td()}"><label>নোট</label><input id=pn><button style="width:100%" onclick="addP()">যোগ করুন</button></div>
+<div class=c><label>মাস</label><input type=month value="${mo}" onchange="PM=this.value;render()"><div class=tw><table><tr><th>কর্মী</th><th>ধরন</th><th>পরিমাণ</th><th>তারিখ</th><th></th></tr>${l.map(p=>`<tr><td>${e(nm(p.st))}</td><td>${PT[p.t]}</td><td>${p.a}</td><td>${p.d}</td><td><button class="d sm" onclick="delP(${p.id})">✕</button></td></tr>`).join('')}</table></div></div>`}
+function addP(){const a=+$('pa').value;if(!a||!D.st.length)return toast('পরিমাণ দিন');D.py.push({id:Date.now(),st:$('ps').value,t:$('pt').value,a,d:$('pd').value,n:$('pn').value});save();render();toast('যোগ হয়েছে')}
+function delP(id){if(confirm('মুছবেন?')){D.py=D.py.filter(p=>p.id!=id);save();render()}}
+function vRep(){const mo=window.RM||td().slice(0,7);
+return `<div class="c np"><b>এক ক্লিকে রিপোর্ট</b><label>মাস</label><input type=month id=rm value="${mo}" onchange="RM=this.value"><label>দিন (দৈনিক রিপোর্টের জন্য)</label><input type=date id=rd value="${td()}"><label>কর্মী (কর্মী রিপোর্টের জন্য)</label><select id=rs>${opt(D.st,s=>`<option value=${s.id}>${e(s.name)}</option>`)}</select>
+<div class=r style="flex-wrap:wrap"><button onclick="gen('m')">মাসিক</button><button onclick="gen('d')">দৈনিক</button><button onclick="gen('s')">কর্মী</button><button onclick="gen('b')">শাখা</button></div></div>
+${OUT?`<div class="c" id=out>${OUT}</div><div class="r np"><button onclick="print()">🖨 প্রিন্ট</button><button class=o onclick="shr()">📤 শেয়ার</button><button class=s onclick="svR()">💾 সেভ</button></div>`:''}
+<div class="c np" style="margin-top:10px"><b>সেভ করা রিপোর্ট</b>${D.rp.map(r=>`<div class=r style="margin-top:6px"><span>${e(r.t)}</span><button class="sm" onclick="opR(${r.id})">খুলুন</button><button class="d sm" onclick="dlR(${r.id})">✕</button></div>`).join('')||'<br><span class=k>কিছু নেই</span>'}</div>`}
+const tb=(h,rows)=>`<div class=tw><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+function gen(t){const mo=$('rm').value,d=$('rd').value,sid=$('rs').value,H=`<h3 style="margin:0">${e(S().co)}</h3>`;let b='';
+if(t=='m'){OT='মাসিক রিপোর্ট '+mo;const rows=D.st.map(s=>{const r=stat(s.id,mo);return [e(s.name),r.pd,r.b,r.m,r.s,num(r.cm),r.sal,r.bon,r.du,r.ad,r.dd,r.net]});const tot=rows.reduce((a,r)=>a.map((x,i)=>i>1?num((+x||0)+(+r[i]||0)):x),['মোট','',0,0,0,0,0,0,0,0,0,0]);tot[1]='';
+b=tb(['কর্মী','উপ.','বড়','মা.','ছো.','কমিশন','বেতন','বোনাস','বকেয়া','অগ্রীম','কর্তন','নীট'],[...rows,tot.map(x=>`<b>${x}</b>`)])+`<p class=k>নীট = বেতন + বোনাস + কমিশন + বকেয়া − অগ্রীম − কর্তন (${cur()})</p>`;
+const w=D.wa.filter(x=>x.d.startsWith(mo));b+=`<p><b>মোট গাড়ি:</b> ${sm(w,'b')+sm(w,'m')+sm(w,'s')} · <b>মোট আয়:</b> ${num(w.reduce((a,x)=>a+inc(x),0))} ${cur()}</p>`}
+if(t=='d'){OT='দৈনিক রিপোর্ট '+d;const w=D.wa.filter(x=>x.d==d);b=tb(['কর্মী','শাখা','বড়','মা.','ছো.','আয়','কমিশন'],w.map(x=>[e(nm(x.st)),e(x.br),x.b,x.m,x.s,num(inc(x)),num(com(x))]))+`<p><b>মোট:</b> বড় ${sm(w,'b')}, মাঝারি ${sm(w,'m')}, ছোট ${sm(w,'s')} · আয় ${num(w.reduce((a,x)=>a+inc(x),0))} ${cur()}</p>`}
+if(t=='s'){const s=D.st.find(x=>x.id==sid);if(!s)return toast('কর্মী নেই');OT=s.name+' - '+mo;const r=stat(sid,mo),w=D.wa.filter(x=>x.st==sid&&x.d.startsWith(mo)).sort((a,b)=>a.d>b.d?1:-1);
+b=`<p>${e(s.role)} · ${e(s.mob)} · ${s.ty} · উপস্থিতি ${r.pd} দিন</p>`+tb(['তারিখ','শাখা','বড়','মা.','ছো.','কমিশন'],w.map(x=>[x.d,e(x.br),x.b,x.m,x.s,num(com(x))]))+`<p>বেতন ${r.sal} + বোনাস ${r.bon} + কমিশন ${num(r.cm)} + বকেয়া ${r.du} − অগ্রীম ${r.ad} − কর্তন ${r.dd}<br><b>নীট পাওনা: ${r.net} ${cur()}</b></p>`}
+if(t=='b'){OT='শাখা রিপোর্ট '+mo;const w=D.wa.filter(x=>x.d.startsWith(mo));b=tb(['শাখা','বড়','মা.','ছো.','আয়'],D.br.map(n=>{const l=w.filter(x=>x.br==n);return [e(n),sm(l,'b'),sm(l,'m'),sm(l,'s'),num(l.reduce((a,x)=>a+inc(x),0))]}))}
+OUT=H+`<div class=k>${OT}</div>`+b;render()}
+function shr(){const x=$('out').innerText;if(navigator.share)navigator.share({title:OT,text:x}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(x))}
+function svR(){D.rp.unshift({id:Date.now(),t:OT,h:OUT});save();render();toast('রিপোর্ট সেভ হয়েছে')}
+function opR(id){const r=D.rp.find(x=>x.id==id);OUT=r.h;OT=r.t;render();scrollTo(0,0)}
+function dlR(id){D.rp=D.rp.filter(x=>x.id!=id);save();render()}
+function vSet(){const s=S();
+return `<div class=c><b>কোম্পানি ও মুদ্রা</b><label>কোম্পানির নাম</label><input id=sc value="${e(s.co)}"><label>মুদ্রা</label><input id=su value="${e(s.cur)}"></div>
+<div class=c><b>গাড়ি ধোয়ার দর</b><div class=r><div><label>বড়</label><input id=p0 type=number value=${s.pr[0]}></div><div><label>মাঝারি</label><input id=p1 type=number value=${s.pr[1]}></div><div><label>ছোট</label><input id=p2 type=number value=${s.pr[2]}></div></div>
+<b>কমিশন (প্রতি গাড়ি)</b><div class=r><div><label>বড়</label><input id=c0 type=number step=any value=${s.cm[0]}></div><div><label>মাঝারি</label><input id=c1 type=number step=any value=${s.cm[1]}></div><div><label>ছোট</label><input id=c2 type=number step=any value=${s.cm[2]}></div></div></div>
+<div class=c><b>পাসওয়ার্ড</b><p class=k>পাসওয়ার্ড বদলাতে Firebase Console → Authentication → Users এ যান।</p></div>
+<button style="width:100%;margin-bottom:10px" onclick="saveSet()">সেটিং সেভ করুন</button>
+<div class=c><b>শাখার তালিকা</b>${D.br.map((b,i)=>`<div class=r style="margin-top:6px"><span>${e(b)}</span><button class="d sm" onclick="delB(${i})">✕</button></div>`).join('')}<div class=r style="margin-top:8px"><input id=nb placeholder="নতুন শাখার নাম" style="margin:0"><button onclick="addB()">যোগ</button></div></div>
+<div class=c><b>ব্যাকআপ</b><p class=k>তথ্য এই ফোনের ব্রাউজারে থাকে। নিয়মিত ব্যাকআপ কপি করে নিরাপদ জায়গায় (যেমন WhatsApp নিজের নম্বরে) রাখুন।</p><div class=r><button class=s onclick="bk()">ব্যাকআপ কপি</button><button class=s onclick="rs()">রিস্টোর</button></div></div>`}
+function saveSet(){const s=S();s.co=$('sc').value;s.cur=$('su').value;s.pr=[0,1,2].map(i=>+$('p'+i).value||0);s.cm=[0,1,2].map(i=>+$('c'+i).value||0);save();render();toast('সেভ হয়েছে')}
+function addB(){const v=$('nb').value.trim();if(v){D.br.push(v);save();render()}}
+function delB(i){if(confirm('শাখা মুছবেন?')){D.br.splice(i,1);save();render()}}
+let LS=null;
+function vLet(){return `<div class="c np"><b>কর্মীর চিঠি</b><label>কর্মী</label><select id=ls>${opt(D.st,s=>`<option value=${s.id} ${s.id==LS?'selected':''}>${e(s.name)}</option>`)}</select><label>চিঠির ধরন</label><select id=lt onchange="lch()"><option value=t>বদলি লেটার</option><option value=w>ওয়ার্নিং লেটার</option><option value=a>এওয়ার্ড লেটার</option><option value=p>পানিশমেন্ট লেটার</option><option value=n>নিয়োগ পত্র</option></select><label>তারিখ</label><input type=date id=ld value="${td()}"><div id=lb><label>নতুন শাখা</label><select id=lbr>${opt(D.br,b=>`<option>${e(b)}</option>`)}</select></div><div id=ln style="display:none"><label>কোম্পানির নিয়ম (প্রতি লাইনে একটি)</label><textarea id=lrl rows=4></textarea><label>সুবিধা (প্রতি লাইনে একটি)</label><textarea id=lbn rows=4></textarea></div><label>কারণ / বিবরণ</label><textarea id=lr rows=3></textarea><label>পরিমাণ (ঐচ্ছিক — পুরস্কার বা কর্তন)</label><input id=la type=number><label style="display:flex;gap:8px;align-items:center"><input type=checkbox id=lc style="width:auto;margin:0"> পানিশমেন্টের পরিমাণ বেতন থেকে কর্তন হিসেবে যোগ করুন</label><div class=r style="margin-top:8px"><button onclick="genL()">চিঠি তৈরি করুন</button><button class=s onclick="V='staff';render()">← ফিরুন</button></div></div><div id=lo>${OUT?lOut():''}</div>`}
+const lOut=()=>`<div class=c id=out>${OUT}</div><div class="r np"><button onclick="print()">🖨 প্রিন্ট</button><button class=o onclick="shr()">📤 শেয়ার</button><button class=s onclick="svR()">💾 সেভ</button></div>`;
+function lch(){const v=$('lt').value;$('lb').style.display=v=='t'?'':'none';$('ln').style.display=v=='n'?'':'none'}
+function genL(){const s=D.st.find(x=>x.id==$('ls').value);if(!s)return toast('কর্মী নির্বাচন করুন');const t=$('lt').value,d=$('ld').value,r=e($('lr').value).replace(/\n/g,'<br>'),a=+$('la').value||0,br=e($('lbr').value);
+const T={t:'বদলি পত্র',w:'সতর্কীকরণ পত্র (ওয়ার্নিং লেটার)',a:'পুরস্কার পত্র (এওয়ার্ড লেটার)',p:'শাস্তিমূলক পত্র (পানিশমেন্ট লেটার)',n:'নিয়োগ পত্র'}[t];
+const B={t:`আপনাকে প্রতিষ্ঠানের প্রয়োজনে ${d} তারিখ থেকে <b>${br}</b> শাখায় বদলি করা হলো।${r?'<br>কারণ: '+r:''}<br>নির্ধারিত তারিখে নতুন শাখায় যোগদান করার নির্দেশ দেওয়া হলো।`,
+w:`আপনার বিরুদ্ধে নিম্নোক্ত অভিযোগ পাওয়া গেছে:<br>${r}<br>এ বিষয়ে আপনাকে সতর্ক করা হচ্ছে। ভবিষ্যতে পুনরাবৃত্তি হলে কঠোর শাস্তিমূলক ব্যবস্থা নেওয়া হবে।`,
+a:`${r||'আপনার নিষ্ঠা ও ভালো কাজ'} এর জন্য প্রতিষ্ঠানের পক্ষ থেকে আপনাকে অভিনন্দন ও ধন্যবাদ জানানো হচ্ছে।${a?`<br>পুরস্কার হিসেবে <b>${a} ${cur()}</b> প্রদান করা হবে।`:''}<br>ভবিষ্যতেও এমন কাজ চালিয়ে যাওয়ার প্রত্যাশা করি।`,
+n:`আপনাকে আমাদের প্রতিষ্ঠানে <b>${e(s.role)}</b> পদে <b>${s.ty}</b> ভিত্তিতে নিয়োগ দেওয়া হলো। আপনার যোগদানের তারিখ: <b>${s.jd||d}</b>।<br>মাসিক বেতন: <b>${s.sal} ${cur()}</b>${s.bon?`, বোনাস: <b>${s.bon} ${cur()}</b>`:''}। গাড়ি ধোয়ার সংখ্যা অনুযায়ী কমিশন প্রযোজ্য হবে।<br>${r?r+'<br>':''}আপনি প্রতিষ্ঠানের নিয়ম-নীতি মেনে সততা ও নিষ্ঠার সাথে দায়িত্ব পালন করবেন বলে আশা করি।`,
+p:`আপনার বিরুদ্ধে নিম্নোক্ত অনিয়ম প্রমাণিত হয়েছে:<br>${r}<br>এ কারণে শাস্তিমূলক ব্যবস্থা হিসেবে ${a?`<b>${a} ${cur()}</b> আপনার বেতন থেকে কর্তন করা হলো।`:'আপনাকে শাস্তি দেওয়া হলো।'}`}[t];
+if(t=='p'&&a&&$('lc').checked){D.py.push({id:Date.now(),st:s.id,t:'dd',a,d,n:'পানিশমেন্ট'});save()}
+OT=T+' - '+s.name;const li=v=>{const a=($(v).value||'').split('\n').map(x=>x.trim()).filter(Boolean);return a.length?'<ol style="margin:4px 0;padding-inline-start:22px">'+a.map(x=>'<li>'+e(x)+'</li>').join('')+'</ol>':''};let ex='';if(t=='n'){const q=li('lrl'),f=li('lbn');if(q)ex+='<p><b>কোম্পানির নিয়ম:</b>'+q+'</p>';if(f)ex+='<p><b>সুবিধা:</b>'+f+'</p>'}
+OUT=`<h3 style="margin:0;text-align:center">${e(S().co)}</h3><div style="text-align:right">তারিখ: ${d}</div><p>প্রতি,<br><b>${e(s.name)}</b><br>${e(s.role)} · আইডি: ${e(s.idn)}</p><p><b>বিষয়: ${T}</b></p><p>জনাব/প্রিয় ${e(s.name)},</p><p>${B}</p>${ex}<p>ধন্যবাদান্তে,</p><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;gap:10px"><div style="text-align:center"><div style="border:1px solid #888;width:80px;height:90px;margin:0 auto 6px"></div>টিপ সই</div><div style="text-align:center"><br><br>_______________<br>কর্মীর স্বাক্ষর<br>${e(s.name)}</div><div style="text-align:center"><br><br>_______________<br>কর্তৃপক্ষ<br>${e(S().co)}</div></div>`;
+$('lo').innerHTML=lOut();applyLang($('lo'));$('lo').scrollIntoView({behavior:'smooth'})}
+function bk(){const j=JSON.stringify(D);(navigator.clipboard?navigator.clipboard.writeText(j):Promise.reject()).then(()=>toast('কপি হয়েছে')).catch(()=>prompt('কপি করুন',j))}
+function rs(){const j=prompt('ব্যাকআপ পেস্ট করুন');if(j){try{D=JSON.parse(j);if(D.set){delete D.set.ap;delete D.set.mp}save();render();toast('রিস্টোর হয়েছে')}catch(x){toast('ভুল ব্যাকআপ')}}}
+initSync();render();
+</script></body></html>
